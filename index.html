@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리반 어드벤처</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');
+        
+        :root {
+            --bg-color: #f0f4f8;
+            --main-bg: #ffffff;
+            --primary-color: #4a90e2;
+            --secondary-color: #f5a623;
+            --accent-color: #50e3c2;
+            --text-color: #333333;
+            --border-color: #dce4ec;
+            --font-family: 'Noto Sans KR', sans-serif;
+            --top-bar-height: 8vh;
+            --bottom-toolbar-height: 14vh;
+        }
+
+        /* 기본 스타일 리셋 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            user-select: none;
+        }
+
+        /* 앱 전체 컨테이너 */
+        #app-container {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--main-bg);
+            position: relative;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.3s ease-in-out, background-color 0.3s ease-in-out;
+        }
+
+        /* 상단 정보 바 */
+        #top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 3vw;
+            height: var(--top-bar-height);
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5px);
+            border-bottom: 2px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            transition: transform 0.3s ease-in-out;
+        }
+        #app-container.top-bar-hidden #top-bar {
+            transform: translateY(calc(-1 * var(--top-bar-height) - 2px));
+        }
+        #top-bar h1 {
+            font-size: 2.5vw;
+            margin: 0;
+            color: var(--primary-color);
+        }
+        #top-bar #class-goal {
+            font-size: 1.8vw;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+        #top-bar #class-goal:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        #top-bar #class-goal[contenteditable="true"] {
+            background-color: #fff;
+            outline: 2px solid var(--primary-color);
+            cursor: text;
+        }
+        #top-bar #date-weather {
+            font-size: 1.5vw;
+            text-align: right;
+            line-height: 1.4;
+        }
+        #time {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        #weather {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        #weather-icon {
+            font-size: 2vw;
+            margin-right: 0.5vw;
+        }
+
+        /* 중앙 메인 콘텐츠 영역 */
+        #main-content {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding-top: var(--top-bar-height);
+            padding-bottom: var(--bottom-toolbar-height);
+            box-sizing: border-box;
+            height: 100%;
+        }
+
+        /* 각 기능 화면의 기본 스타일 */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(240, 244, 248, 0.9);
+            backdrop-filter: blur(10px);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5vh 5vw;
+            box-sizing: border-box;
+            overflow-y: auto;
+            z-index: 20;
+        }
+        .screen.active {
+            display: flex;
+        }
+        .screen h2 { font-size: 4vw; margin-bottom: 4vh; }
+
+        /* 감정 출석부 (위에서 정렬) */
+        #attendance-screen { justify-content: flex-start; }
+        #attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 2vmin;
+            width: 90%;
+            padding-bottom: 5vh;
+        }
+        .student-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.5vmin;
+            font-size: 1.5vw;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .student-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        .student-card.checked {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+        .student-emotion { font-size: 3vw; margin-bottom: 0.5vh; }
+        #emotion-picker {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 4vmin;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            gap: 2vmin;
+            z-index: 100;
+        }
+        #emotion-picker span { font-size: 5vw; cursor: pointer; transition: transform 0.2s; }
+        #emotion-picker span:hover { transform: scale(1.2); }
+        #csv-buttons {
+            position: absolute;
+            top: 3vh;
+            right: 3vw;
+            display: flex;
+            gap: 1vw;
+        }
+        .csv-btn {
+            padding: 1vh 2vw;
+            font-size: 1.5vw;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* 급식 메뉴 */
+        #lunch-menu-screen { justify-content: flex-start; text-align: center; }
+        #lunch-date-picker {
+            margin-bottom: 3vh;
+            padding: 1vmin 2vmin;
+            font-size: 1.5vw;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+        }
+        #lunch-menu-content {
+            font-size: 2.5vw;
+            line-height: 1.8;
+            background-color: #fff;
+            padding: 5vmin;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            white-space: pre-line;
+            margin-bottom: 3vh;
+        }
+        #acrostic-poem-container {
+            display: none;
+            margin-top: 2vh;
+            padding: 3vmin;
+            background-color: #fff5e1;
+            border-radius: 15px;
+            width: 80%;
+        }
+        #acrostic-poem-result {
+            font-size: 2vw;
+            white-space: pre-line;
+        }
+        
+        /* 배경 선택 패널 */
+        #background-picker-content {
+            background: transparent;
+            padding: 2vw;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1vw;
+            width: 90vw;
+            justify-content: center;
+        }
+        .background-option {
+            padding: 1.5vh 2vw;
+            font-size: 1.2vw;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: background-color 0.2s, transform 0.2s;
+            border: 1px solid var(--border-color);
+            background-color: white;
+        }
+        .background-option:hover {
+            background-color: #f0f4f8;
+            transform: translateY(-5px);
+        }
+
+        /* 포스트잇 기능 */
+        #postit-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 30;
+        }
+        .postit {
+            position: absolute;
+            width: 15vw;
+            height: 15vw;
+            padding: 1vw;
+            font-size: 1.5vw;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+            background-color: #ffc;
+            cursor: move;
+            pointer-events: all;
+            display: flex;
+            flex-direction: column;
+        }
+        .postit-header {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 0.5vh;
+        }
+        .postit-delete {
+            cursor: pointer;
+            font-size: 1.5vw;
+            width: 2vw;
+            height: 2vw;
+            line-height: 2vw;
+            text-align: center;
+            border-radius: 50%;
+        }
+        .postit-delete:hover {
+            background-color: rgba(0,0,0,0.1);
+        }
+        .postit-content {
+            flex-grow: 1;
+            outline: none;
+            overflow-y: auto;
+        }
+
+        /* 타이머 */
+        #timer-display { 
+            font-size: 20vw; 
+            font-weight: bold; 
+            color: var(--primary-color);
+            margin-top: 4vh;
+        }
+        #timer-controls {
+            display: flex;
+            align-items: center;
+            gap: 1vw;
+            font-size: 2.5vw;
+        }
+        .timer-input {
+            width: 8vw;
+            font-size: 2.5vw;
+            text-align: center;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1vh;
+        }
+        #start-timer-btn {
+            padding: 1.5vh 3vw;
+            font-size: 2.5vw;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-left: 2vw;
+        }
+
+        /* 랜덤 뽑기 */
+        #random-picker-screen #treasure-chest {
+            width: 30vw; height: 30vw;
+            background-image: url('https://placehold.co/300x300/f5a623/ffffff?text=🎁');
+            background-size: contain; background-repeat: no-repeat;
+            cursor: pointer; transition: transform 0.1s;
+        }
+        #random-picker-screen #treasure-chest.shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); } 20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+        #picker-result {
+            font-size: 8vw; margin-top: 5vh; padding: 2vh 4vw;
+            background: var(--secondary-color); color: white; border-radius: 20px; display: none;
+        }
+
+        /* 집중 크리스탈 */
+        #crystal-screen #focus-crystal {
+            width: 30vw; height: 30vw; background-color: var(--accent-color); border-radius: 50%;
+            box-shadow: 0 0 50px var(--accent-color); animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(80, 227, 194, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 50px rgba(80, 227, 194, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(80, 227, 194, 0); }
+        }
+        
+        /* AI 초성 퀴즈 */
+        #game-screen {
+            text-align: center;
+        }
+        #quiz-topic {
+            font-size: 3vw;
+            color: var(--secondary-color);
+            margin-bottom: 2vh;
+        }
+        #quiz-initials {
+            font-size: 15vw;
+            font-weight: bold;
+            letter-spacing: 2vw;
+            margin-bottom: 4vh;
+        }
+        #quiz-answer {
+            font-size: 6vw;
+            color: var(--primary-color);
+            margin-top: 2vh;
+            display: none;
+        }
+        .game-btn {
+            padding: 1.5vh 3vw;
+            font-size: 2.5vw;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 0 1vw;
+        }
+
+
+        /* 판서 캔버스 */
+        #drawing-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            cursor: crosshair; display: none; z-index: 40;
+        }
+
+        /* 필기 도구 모음 */
+        #pen-tools {
+            position: absolute;
+            top: 70%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 1.5vh 1vw;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            display: none;
+            align-items: center;
+            gap: 1vw;
+            z-index: 50;
+        }
+        #drag-handle {
+            cursor: move;
+            font-size: 2.5vw;
+            padding: 0 1vw;
+            color: #aaa;
+        }
+        .tool-btn {
+            width: 4vw; height: 4vw; border-radius: 50%; border: 2px solid var(--border-color);
+            cursor: pointer; font-size: 2vw; display: flex; justify-content: center; align-items: center; background-color: #fff;
+        }
+        .tool-btn.active { border-color: var(--primary-color); box-shadow: 0 0 10px var(--primary-color); }
+        .color-btn { background-color: var(--color); }
+
+        /* 우측 소음 측정기 */
+        #right-sidebar {
+            position: absolute; top: 50%; right: 1vw; transform: translateY(-50%);
+            width: 4vw; height: 50vh; background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 2vw; display: flex; flex-direction: column-reverse;
+            padding: 1vh; box-sizing: border-box; border: 2px solid var(--border-color);
+            z-index: 90;
+        }
+        #noise-level {
+            width: 100%; height: 0%; background: linear-gradient(to top, #66bb6a, #ffee58, #ef5350);
+            border-radius: 1.5vw; transition: height 0.2s;
+        }
+        #noise-icon {
+            position: absolute; bottom: -6vh; left: 50%; transform: translateX(-50%); font-size: 4vw;
+        }
+
+        /* 하단 모험 도구함 */
+        #bottom-toolbar-wrapper {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            transition: transform 0.3s ease-in-out;
+        }
+        #bottom-toolbar {
+            display: flex; justify-content: center; align-items: center; gap: 1.5vw;
+            padding: 2vh 0; background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5px); border-top: 2px solid var(--border-color);
+            height: var(--bottom-toolbar-height);
+            box-sizing: border-box;
+        }
+        .toolbar-icon {
+            display: flex; flex-direction: column; align-items: center; cursor: pointer;
+            font-size: 1.2vw; font-weight: bold; width: 7vw; transition: transform 0.2s;
+        }
+        .toolbar-icon:hover { transform: scale(1.1); }
+        .toolbar-icon .icon-img { font-size: 4vw; margin-bottom: 0.5vh; }
+        
+        .toolbar-toggle {
+            position: fixed;
+            left: 1vw;
+            width: 4vw;
+            height: 4vw;
+            background-color: rgba(0,0,0,0.2);
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2vw;
+            z-index: 101;
+            transition: opacity 0.3s ease-in-out;
+        }
+        #top-bar-toggle {
+            top: 1vh;
+        }
+        #bottom-toolbar-toggle {
+            bottom: 1vh;
+        }
+
+        #app-container.toolbar-hidden #bottom-toolbar-wrapper {
+            transform: translateY(100%);
+        }
+        #app-container.top-bar-hidden #top-bar {
+            transform: translateY(calc(-1 * (var(--top-bar-height) + 2px)));
+        }
+
+        /* 워터마크 */
+        #watermark {
+            position: fixed;
+            bottom: 1vh;
+            right: 1vw;
+            font-size: 1.2vw;
+            color: black;
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 로딩 스피너 */
+        #loading-spinner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            display: none;
+        }
+        .spinner {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid var(--primary-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- 상단 정보 바 -->
+        <header id="top-bar">
+            <h1>우리반 어드벤처</h1>
+            <div id="class-goal" title="클릭해서 목표를 수정하세요">오늘의 탐험: 수학 3단원 정복하기!</div>
+            <div id="date-weather">
+                <span id="date"></span>
+                <span id="time"></span>
+                <div id="weather"><span id="weather-icon"></span><span id="weather-text">날씨 로딩중...</span></div>
+            </div>
+        </header>
+        <div id="top-bar-toggle" class="toolbar-toggle">▲</div>
+        
+        <!-- 중앙 메인 콘텐츠 -->
+        <main id="main-content">
+            <div id="postit-container"></div>
+            
+            <!-- 배경 선택 화면 (신규) -->
+            <div id="background-screen" class="screen">
+                <h2>배경 선택</h2>
+                <div id="background-picker-content">
+                    <div class="background-option" data-bg="white">기본</div>
+                    <div class="background-option" data-bg="grid">격자</div>
+                    <div class="background-option" data-bg="dot">점선 격자</div>
+                    <div class="background-option" data-bg="lined">줄 노트</div>
+                    <div class="background-option" data-bg="squared">원고지</div>
+                    <div class="background-option" data-bg="music">오선지</div>
+                    <div class="background-option" data-bg="coordinate">좌표 평면</div>
+                    <div class="background-option" data-bg="venn">벤다이어그램</div>
+                    <div class="background-option" data-bg="world">세계 지도</div>
+                    <div class="background-option" data-bg="korea">대한민국 지도</div>
+                    <div class="background-option" data-bg="comic">만화 컷</div>
+                    <div class="background-option" data-bg="space">우주</div>
+                    <div class="background-option" data-bg="sea">바닷속</div>
+                </div>
+            </div>
+
+            <!-- 감정 출석부 화면 -->
+            <div id="attendance-screen" class="screen">
+                <h2>오늘의 기분은 어떤가요?</h2>
+                <div id="csv-buttons">
+                    <button id="download-today-csv-btn" class="csv-btn" title="오늘의 감정 기록을 파일로 저장합니다">오늘 기록 저장</button>
+                    <button id="download-all-csv-btn" class="csv-btn" title="지금까지의 모든 감정 기록을 파일로 저장합니다">전체 기록 저장</button>
+                </div>
+                <div id="attendance-grid"></div>
+            </div>
+            <div id="emotion-picker">
+                <span data-emotion="😊">😊</span><span data-emotion="🙂">🙂</span><span data-emotion="😢">😢</span><span data-emotion="😠">😠</span><span data-emotion="😴">😴</span>
+            </div>
+
+            <!-- 급식 메뉴 화면 -->
+            <div id="lunch-menu-screen" class="screen">
+                <h2>🍚 오늘의 급식 🍚</h2>
+                <input type="date" id="lunch-date-picker">
+                <div id="lunch-menu-content">날짜를 선택해 주세요.</div>
+                <button id="generate-acrostic-btn" class="gemini-btn" style="font-size: 2vw; margin-top: 2vh;">✨ 급식으로 N행시 짓기</button>
+                <div id="acrostic-poem-container">
+                    <div id="acrostic-poem-result"></div>
+                </div>
+            </div>
+            
+            <!-- AI 초성 퀴즈 화면 -->
+            <div id="game-screen" class="screen">
+                <h2>AI 초성 퀴즈</h2>
+                <div id="quiz-topic">버튼을 눌러 새로운 문제를 받아보세요!</div>
+                <div id="quiz-initials"></div>
+                <div id="quiz-answer"></div>
+                <div class="quiz-buttons" style="margin-top: 5vh;">
+                    <button id="new-quiz-btn" class="game-btn">새로운 문제</button>
+                    <button id="show-answer-btn" class="game-btn">정답 보기</button>
+                </div>
+            </div>
+
+            <!-- 타이머 화면 -->
+            <div id="timer-screen" class="screen">
+                <h2>타이머 설정</h2>
+                <div id="timer-controls">
+                    <input type="number" id="timer-minutes" class="timer-input" min="0" max="99" value="5">
+                    <span>분</span>
+                    <input type="number" id="timer-seconds" class="timer-input" min="0" max="59" value="0">
+                    <span>초</span>
+                    <button id="start-timer-btn">시작</button>
+                </div>
+                <div id="timer-display">05:00</div>
+            </div>
+
+            <!-- 랜덤 뽑기 화면 -->
+            <div id="random-picker-screen" class="screen">
+                <div id="treasure-chest" title="클릭해서 뽑기"></div><div id="picker-result"></div>
+            </div>
+
+            <!-- 집중 크리스탈 화면 -->
+            <div id="crystal-screen" class="screen"><div id="focus-crystal"></div></div>
+            
+            <!-- 판서용 캔버스 -->
+            <canvas id="drawing-canvas"></canvas>
+            
+            <!-- 필기 도구 모음 -->
+            <div id="pen-tools">
+                <div id="drag-handle">✥</div>
+                <button class="tool-btn active" data-tool="pen">✏️</button><button class="tool-btn" data-tool="eraser">🧼</button><button class="tool-btn color-btn" style="--color: #000000;" data-color="#000000"></button><button class="tool-btn color-btn" style="--color: #e53935;" data-color="#e53935"></button><button class="tool-btn color-btn" style="--color: #1e88e5;" data-color="#1e88e5"></button><button class="tool-btn" data-tool="clear">🗑️</button><button class="tool-btn" data-tool="close">❌</button>
+            </div>
+        </main>
+
+        <!-- 우측 소음 측정기 -->
+        <aside id="right-sidebar">
+            <div id="noise-level"></div><div id="noise-icon">🤫</div>
+        </aside>
+
+        <!-- 하단 모험 도구함 -->
+        <div id="bottom-toolbar-wrapper">
+             <div id="toolbar-toggle">▼</div>
+            <nav id="bottom-toolbar">
+                <div class="toolbar-icon" data-feature="attendance"><div class="icon-img">😊</div><div>감정출석</div></div>
+                <div class="toolbar-icon" data-feature="lunch"><div class="icon-img">🍚</div><div>오늘의급식</div></div>
+                <div class="toolbar-icon" data-feature="postit"><div class="icon-img">🗒️</div><div>포스트잇</div></div>
+                <div class="toolbar-icon" data-feature="game"><div class="icon-img">🎮</div><div>초성퀴즈</div></div>
+                <div class="toolbar-icon" data-feature="timer"><div class="icon-img">⏳</div><div>타이머</div></div>
+                <div class="toolbar-icon" data-feature="picker"><div class="icon-img">🎁</div><div>랜덤뽑기</div></div>
+                <div class="toolbar-icon" data-feature="crystal"><div class="icon-img">💎</div><div>집중벨</div></div>
+                <div class="toolbar-icon" data-feature="drawing"><div class="icon-img">✍️</div><div>판서하기</div></div>
+                <div class="toolbar-icon" data-feature="background"><div class="icon-img">🖼️</div><div>배경변경</div></div>
+            </nav>
+        </div>
+        
+        <!-- 워터마크 -->
+        <div id="watermark">서울가동초 백인규</div>
+        <div id="loading-spinner"><div class="spinner"></div></div>
+    </div>
+
+    <!-- Tone.js for sound generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM 요소 선택 ---
+            const appContainer = document.getElementById('app-container');
+            const screens = document.querySelectorAll('.screen');
+            const toolbarIcons = document.querySelectorAll('.toolbar-icon');
+            const dateEl = document.getElementById('date');
+            const timeEl = document.getElementById('time');
+            const weatherIconEl = document.getElementById('weather-icon');
+            const weatherTextEl = document.getElementById('weather-text');
+            const classGoalEl = document.getElementById('class-goal');
+            
+            // 감정 출석부
+            const attendanceGrid = document.getElementById('attendance-grid');
+            const emotionPicker = document.getElementById('emotion-picker');
+            const downloadTodayCsvBtn = document.getElementById('download-today-csv-btn');
+            const downloadAllCsvBtn = document.getElementById('download-all-csv-btn');
+            let currentStudentCard = null;
+            const studentCount = 22;
+            const studentNames = Array.from({ length: studentCount }, (_, i) => `${i + 1}번`);
+
+            // 급식 메뉴
+            const lunchMenuContent = document.getElementById('lunch-menu-content');
+            const lunchDatePicker = document.getElementById('lunch-date-picker');
+            const generateAcrosticBtn = document.getElementById('generate-acrostic-btn');
+            const acrosticPoemContainer = document.getElementById('acrostic-poem-container');
+            const acrosticPoemResult = document.getElementById('acrostic-poem-result');
+            let currentMainMenu = '';
+
+            // AI 초성 퀴즈
+            const quizTopicEl = document.getElementById('quiz-topic');
+            const quizInitialsEl = document.getElementById('quiz-initials');
+            const quizAnswerEl = document.getElementById('quiz-answer');
+            const newQuizBtn = document.getElementById('new-quiz-btn');
+            const showAnswerBtn = document.getElementById('show-answer-btn');
+            let currentQuiz = {};
+            
+            // 배경 변경
+            const backgroundOptions = document.querySelectorAll('.background-option');
+            const toolbarToggle = document.getElementById('toolbar-toggle');
+            const topBarToggle = document.getElementById('top-bar-toggle');
+
+
+            // 포스트잇
+            const postitContainer = document.getElementById('postit-container');
+
+            // 타이머
+            const timerDisplay = document.getElementById('timer-display');
+            const timerMinutesInput = document.getElementById('timer-minutes');
+            const timerSecondsInput = document.getElementById('timer-seconds');
+            const startTimerBtn = document.getElementById('start-timer-btn');
+            let timerInterval;
+            let timerSecondsValue = 300;
+
+            // 랜덤 뽑기
+            const treasureChest = document.getElementById('treasure-chest');
+            const pickerResult = document.getElementById('picker-result');
+
+            // 판서
+            const canvas = document.getElementById('drawing-canvas');
+            const ctx = canvas.getContext('2d');
+            const penTools = document.getElementById('pen-tools');
+            const dragHandle = document.getElementById('drag-handle');
+            const toolBtns = document.querySelectorAll('#pen-tools .tool-btn');
+            let isDrawing = false;
+            let currentTool = 'pen';
+            let currentColor = '#000000';
+            let lastX = 0;
+            let lastY = 0;
+
+            // 소음 측정기
+            const noiseLevelEl = document.getElementById('noise-level');
+            let audioContext;
+            let analyser;
+            let microphone;
+
+            // 로딩 스피너
+            const loadingSpinner = document.getElementById('loading-spinner');
+
+            // --- 초기화 함수 ---
+            function init() {
+                updateClock();
+                setInterval(updateClock, 1000);
+                getWeather();
+
+                lunchDatePicker.value = new Date().toISOString().split('T')[0];
+                createAttendanceGrid();
+                loadEmotionData(); 
+                loadPostits();
+                bindEventListeners();
+                resizeCanvas();
+                makeDraggable(penTools, dragHandle);
+            }
+            
+            // --- 실시간 시계 ---
+            function updateClock() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth() + 1;
+                const date = now.getDate();
+                const hours = now.getHours().toString().padStart(2, '0');
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                const seconds = now.getSeconds().toString().padStart(2, '0');
+                
+                dateEl.textContent = `${year}년 ${month}월 ${date}일`;
+                timeEl.textContent = `${hours}:${minutes}:${seconds}`;
+            }
+
+            // --- 실시간 날씨 ---
+            function getWeather() {
+                const WEATHER_API_KEY = "72b4ebb859aecacccc01c919274bfed9";
+                const city = "Seoul";
+                const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${WEATHER_API_KEY}&units=metric&lang=kr`;
+
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.cod === 200) {
+                            const temp = `${Math.round(data.main.temp)}°C`;
+                            const description = data.weather[0].description;
+                            const icon = data.weather[0].icon;
+                            
+                            weatherTextEl.textContent = `${description} ${temp}`;
+                            weatherIconEl.textContent = getWeatherIcon(icon);
+                        } else {
+                            weatherTextEl.textContent = "날씨 정보 로딩 실패";
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Weather fetch error:", error);
+                        weatherTextEl.textContent = "날씨 정보 로딩 실패";
+                    });
+            }
+
+            function getWeatherIcon(iconCode) {
+                const iconMap = { "01d": "☀️", "01n": "🌙", "02d": "🌤️", "02n": "☁️", "03d": "☁️", "03n": "☁️", "04d": "☁️", "04n": "☁️", "09d": "🌧️", "09n": "🌧️", "10d": "🌦️", "10n": "🌧️", "11d": "🌩️", "11n": "🌩️", "13d": "❄️", "13n": "❄️", "50d": "🌫️", "50n": "🌫️" };
+                return iconMap[iconCode] || "☀️";
+            }
+
+            // --- 이벤트 리스너 바인딩 ---
+            function bindEventListeners() {
+                toolbarIcons.forEach(icon => icon.addEventListener('click', () => handleToolbarClick(icon.dataset.feature)));
+                classGoalEl.addEventListener('click', () => { classGoalEl.contentEditable = true; classGoalEl.focus(); document.execCommand('selectAll', false, null); });
+                classGoalEl.addEventListener('blur', () => { classGoalEl.contentEditable = false; });
+                classGoalEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); classGoalEl.blur(); } });
+                generateAcrosticBtn.addEventListener('click', generateAcrosticPoem);
+                newQuizBtn.addEventListener('click', getNewQuiz);
+                showAnswerBtn.addEventListener('click', showQuizAnswer);
+                emotionPicker.addEventListener('click', (e) => { if (e.target.tagName === 'SPAN') { selectEmotion(e.target.dataset.emotion); } });
+                downloadTodayCsvBtn.addEventListener('click', () => downloadEmotionCSV('today'));
+                downloadAllCsvBtn.addEventListener('click', () => downloadEmotionCSV('all'));
+                lunchDatePicker.addEventListener('change', () => fetchLunchMenu());
+                startTimerBtn.addEventListener('click', startTimer);
+                treasureChest.addEventListener('click', pickRandomStudent);
+                toolBtns.forEach(btn => btn.addEventListener('click', () => handleToolClick(btn)));
+                backgroundOptions.forEach(option => option.addEventListener('click', () => changeBackground(option.dataset.bg)));
+                toolbarToggle.addEventListener('click', () => {
+                    appContainer.classList.toggle('toolbar-hidden');
+                    toolbarToggle.textContent = appContainer.classList.contains('toolbar-hidden') ? '▲' : '▼';
+                });
+                topBarToggle.addEventListener('click', () => {
+                    appContainer.classList.toggle('top-bar-hidden');
+                    topBarToggle.textContent = appContainer.classList.contains('top-bar-hidden') ? '▼' : '▲';
+                });
+                canvas.addEventListener('mousedown', startDrawing);
+                canvas.addEventListener('mousemove', draw);
+                canvas.addEventListener('mouseup', stopDrawing);
+                canvas.addEventListener('mouseout', stopDrawing);
+                canvas.addEventListener('touchstart', startDrawing);
+                canvas.addEventListener('touchmove', draw);
+                canvas.addEventListener('touchend', stopDrawing);
+                window.addEventListener('resize', resizeCanvas);
+            }
+
+            // --- Gemini API 호출 함수 ---
+            async function callGeminiAPI(prompt) {
+                loadingSpinner.style.display = 'flex';
+                const apiKey = ""; // Use empty string for Canvas-provided key
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ role: "user", parts: [{ text: prompt }] }]
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+                    if (result.candidates && result.candidates.length > 0 &&
+                        result.candidates[0].content && result.candidates[0].content.parts &&
+                        result.candidates[0].content.parts.length > 0) {
+                        return result.candidates[0].content.parts[0].text;
+                    } else {
+                        console.error("Gemini API response format error:", result);
+                        return "AI 응답을 받지 못했습니다.";
+                    }
+                } catch (error) {
+                    console.error("Gemini API call failed:", error);
+                    return "AI 호출에 실패했습니다.";
+                } finally {
+                    loadingSpinner.style.display = 'none';
+                }
+            }
+
+            // --- Gemini API 기능 ---
+            async function generateAcrosticPoem() {
+                if (!currentMainMenu) {
+                    alert("먼저 급식 메뉴를 불러와 주세요.");
+                    return;
+                }
+                const prompt = `'${currentMainMenu}' (으)로 초등학생을 위한 재미있는 N행시를 지어줘.`;
+                const poem = await callGeminiAPI(prompt);
+                acrosticPoemResult.innerText = poem;
+                acrosticPoemContainer.style.display = 'block';
+            }
+
+            async function getNewQuiz() {
+                quizAnswerEl.style.display = 'none';
+                const prompt = "초등학교 4학년 수준의 초성 퀴즈를 내줘. 반드시 '주제: [주제]' 다음 줄에 '초성: [초성]' 형식으로만 답해줘. 예시) 주제: 동물\n초성: ㅇㄹ";
+                const responseText = await callGeminiAPI(prompt);
+                
+                try {
+                    const topicMatch = responseText.match(/주제:\s*(.*)/);
+                    const initialsMatch = responseText.match(/초성:\s*(.*)/);
+                    
+                    if (topicMatch && initialsMatch) {
+                        currentQuiz.topic = topicMatch[1].trim();
+                        currentQuiz.initials = initialsMatch[1].trim();
+                        
+                        quizTopicEl.textContent = `주제: ${currentQuiz.topic}`;
+                        quizInitialsEl.textContent = currentQuiz.initials;
+                    } else {
+                        throw new Error("Invalid format");
+                    }
+                } catch (e) {
+                    quizTopicEl.textContent = "문제를 만드는 데 실패했어요. 다시 시도해주세요!";
+                    quizInitialsEl.textContent = "";
+                    console.error("Quiz parsing error:", responseText);
+                }
+            }
+
+            async function showQuizAnswer() {
+                if (!currentQuiz.topic || !currentQuiz.initials) {
+                    alert("먼저 새로운 문제를 받아주세요.");
+                    return;
+                }
+                const prompt = `초성 '${currentQuiz.initials}'이고 주제가 '${currentQuiz.topic}'인 단어의 정답은 뭐야? 정답 단어만 말해줘.`;
+                const answer = await callGeminiAPI(prompt);
+                quizAnswerEl.textContent = `정답: ${answer}`;
+                quizAnswerEl.style.display = 'block';
+            }
+
+            // --- 기능별 핸들러 (판서 기능 수정) ---
+            function handleToolbarClick(feature) {
+                // 판서하기가 아니면, 판서 관련 UI 끄기
+                if (feature !== 'drawing') {
+                    if (canvas.style.display === 'block') {
+                        canvas.style.display = 'none';
+                        penTools.style.display = 'none';
+                    }
+                }
+                
+                // 팝업형 기능이 아니라면 모든 스크린 숨기기
+                const nonScreenFeatures = ['drawing', 'postit'];
+                if (!nonScreenFeatures.includes(feature)) {
+                    screens.forEach(s => s.classList.remove('active'));
+                }
+                
+                // 배경 변경이 아니면 배경 선택 UI 끄기
+                if (feature !== 'background') {
+                    document.getElementById('background-screen').classList.remove('active');
+                }
+
+                switch (feature) {
+                    case 'attendance': document.getElementById('attendance-screen').classList.add('active'); break;
+                    case 'lunch': 
+                        document.getElementById('lunch-menu-screen').classList.add('active');
+                        fetchLunchMenu();
+                        break;
+                    case 'postit': createPostit(); break;
+                    case 'game': document.getElementById('game-screen').classList.add('active'); break;
+                    case 'timer': document.getElementById('timer-screen').classList.add('active'); break;
+                    case 'picker': document.getElementById('random-picker-screen').classList.add('active'); pickerResult.style.display = 'none'; break;
+                    case 'crystal': document.getElementById('crystal-screen').classList.add('active'); playConcentrationSound(); break;
+                    case 'drawing': // 판서하기 버튼을 누르면 캔버스와 펜 도구 토글
+                        const isDrawingActive = canvas.style.display === 'block';
+                        canvas.style.display = isDrawingActive ? 'none' : 'block';
+                        penTools.style.display = isDrawingActive ? 'none' : 'flex';
+                        break;
+                    case 'background': 
+                        document.getElementById('background-screen').classList.toggle('active');
+                        break;
+                }
+            }
+            
+            // --- 배경 변경 기능 ---
+            function changeBackground(bgType) {
+                appContainer.style.backgroundColor = 'var(--main-bg)'; // 기본 흰색으로 초기화
+                appContainer.style.backgroundImage = '';
+                appContainer.style.backgroundSize = 'auto'; // 기본값으로 복원
+                appContainer.style.backgroundRepeat = 'repeat'; // 기본값으로 복원
+
+                const bgData = {
+                    white: { color: 'var(--main-bg)' },
+                    grid: { image: `linear-gradient(var(--border-color) 1px, transparent 1px), linear-gradient(90deg, var(--border-color) 1px, transparent 1px)`, size: '20px 20px' },
+                    dot: { image: `radial-gradient(circle at 1px 1px, var(--border-color) 1px, transparent 0)`, size: '20px 20px' },
+                    lined: { image: `repeating-linear-gradient(var(--main-bg) 0px, var(--main-bg) 39px, var(--border-color) 40px)`, size: '100% 40px' },
+                    squared: { image: `linear-gradient(var(--border-color) 2px, transparent 2px), linear-gradient(90deg, var(--border-color) 2px, transparent 2px), linear-gradient(rgba(221, 75, 57, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(221, 75, 57, 0.3) 1px, transparent 1px)`, size: '80px 80px, 80px 80px, 20px 20px, 20px 20px' },
+                    music: { image: `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><g fill="none" stroke="%23333" stroke-width="1"><path d="M0 20h100M0 30h100M0 40h100M0 50h100M0 60h100"/></g></svg>')`, size: 'auto 100px' },
+                    coordinate: { image: `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><path d="M50 0V100" stroke="%23aaa" stroke-width="1.5"/><path d="M0 50H100" stroke="%23aaa" stroke-width="1.5"/><path d="M100 50 L95 48 M100 50 L95 52 M50 0 L48 5 M50 0 L52 5" stroke="%23aaa" stroke-width="1.5" fill="none"/></svg>'), linear-gradient(var(--border-color) 1px, transparent 1px), linear-gradient(90deg, var(--border-color) 1px, transparent 1px)`, size: `100% 100%, 20px 20px, 20px 20px` },
+                    venn: { image: `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid meet"><circle cx="40" cy="30" r="25" fill="rgba(74,144,226,0.3)" stroke="%234a90e2" stroke-width="1"/><circle cx="60" cy="30" r="25" fill="rgba(245,166,35,0.5)" stroke="%23f5a623" stroke-width="1"/></svg>')`, size: 'contain', repeat: 'no-repeat' },
+                    world: { image: `url('https://upload.wikimedia.org/wikipedia/commons/e/e8/World_map_blank_gmt.svg')`, size: 'contain', repeat: 'no-repeat' },
+                    korea: { image: `url('https://upload.wikimedia.org/wikipedia/commons/b/b1/Map_of_South_Korea.svg')`, size: 'contain', repeat: 'no-repeat' },
+                    comic: { image: `linear-gradient(var(--text-color) 2px, transparent 2px), linear-gradient(90deg, var(--text-color) 2px, transparent 2px)`, size: '50% 50%' },
+                    space: { color: '#000020', image: `radial-gradient(circle at 10% 10%, white 1px, transparent 1px), radial-gradient(circle at 50% 80%, white 2px, transparent 2px), radial-gradient(circle at 90% 30%, white 1px, transparent 1px)`, size: '100% 100%' },
+                    sea: { color: '#e0f7fa', image: `linear-gradient(to bottom, #b2ebf2, #80deea)` },
+                };
+
+                const selectedBg = bgData[bgType];
+                if (selectedBg.color) appContainer.style.backgroundColor = selectedBg.color;
+                if (selectedBg.image) appContainer.style.backgroundImage = selectedBg.image;
+                if (selectedBg.size) appContainer.style.backgroundSize = selectedBg.size;
+                appContainer.style.backgroundPosition = 'center';
+                appContainer.style.backgroundRepeat = selectedBg.repeat || 'no-repeat';
+
+                document.getElementById('background-screen').classList.remove('active');
+            }
+
+            // --- 포스트잇 기능 ---
+            function loadPostits() {
+                const postits = JSON.parse(localStorage.getItem('postits') || '[]');
+                postits.forEach(p => renderPostit(p.id, p.x, p.y, p.content));
+            }
+            function savePostits() {
+                const postitElements = document.querySelectorAll('.postit');
+                const postits = Array.from(postitElements).map(el => ({
+                    id: el.id,
+                    x: el.style.left,
+                    y: el.style.top,
+                    content: el.querySelector('.postit-content').innerHTML
+                }));
+                localStorage.setItem('postits', JSON.stringify(postits));
+            }
+            function createPostit() {
+                const id = `postit-${Date.now()}`;
+                const x = '40vw'; const y = '20vh';
+                renderPostit(id, x, y, '');
+                savePostits();
+            }
+            function renderPostit(id, x, y, content) {
+                const postitEl = document.createElement('div');
+                postitEl.id = id;
+                postitEl.className = 'postit';
+                postitEl.style.left = x;
+                postitEl.style.top = y;
+                postitEl.innerHTML = `
+                    <div class="postit-header">
+                        <span class="postit-delete">❌</span>
+                    </div>
+                    <div class="postit-content" contenteditable="true">${content}</div>
+                `;
+                postitContainer.appendChild(postitEl);
+                makeDraggable(postitEl, postitEl);
+                postitEl.querySelector('.postit-delete').addEventListener('click', () => {
+                    postitEl.remove();
+                    savePostits();
+                });
+                postitEl.querySelector('.postit-content').addEventListener('input', savePostits);
+            }
+
+            // --- 감정 출석부 ---
+            function getTodayKey() {
+                const today = new Date();
+                return `${today.getFullYear()}-${(today.getMonth() + 1).toString().padStart(2, '0')}-${today.getDate().toString().padStart(2, '0')}`;
+            }
+            function loadEmotionData() {
+                const todayKey = getTodayKey();
+                const data = JSON.parse(localStorage.getItem('emotionData') || '{}');
+                if (data[todayKey]) {
+                    Object.entries(data[todayKey]).forEach(([studentId, emotion]) => {
+                        const card = document.querySelector(`.student-card[data-student-id='${studentId}']`);
+                        if (card) {
+                            card.querySelector('.student-emotion').textContent = emotion;
+                            card.classList.add('checked');
+                        }
+                    });
+                }
+            }
+            function saveEmotionData(studentId, emotion) {
+                const todayKey = getTodayKey();
+                const data = JSON.parse(localStorage.getItem('emotionData') || '{}');
+                if (!data[todayKey]) { data[todayKey] = {}; }
+                data[todayKey][studentId] = emotion;
+                localStorage.setItem('emotionData', JSON.stringify(data));
+            }
+            function downloadEmotionCSV(type) {
+                const allData = JSON.parse(localStorage.getItem('emotionData') || '{}');
+                if (Object.keys(allData).length === 0) { alert('저장된 감정 기록이 없습니다.'); return; }
+                let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+                csvContent += "날짜,학생번호,감정\r\n";
+                let fileName = '';
+                if (type === 'today') {
+                    const todayKey = getTodayKey();
+                    const todayData = allData[todayKey];
+                    if (!todayData) { alert('오늘 저장된 감정 기록이 없습니다.'); return; }
+                    Object.entries(todayData).forEach(([studentId, emotion]) => {
+                        csvContent += `${todayKey},${studentNames[parseInt(studentId) - 1]},${emotion}\r\n`;
+                    });
+                    fileName = `감정출석부_${todayKey}.csv`;
+                } else { // 'all'
+                    Object.keys(allData).sort().forEach(date => {
+                        Object.entries(allData[date]).forEach(([studentId, emotion]) => {
+                            csvContent += `${date},${studentNames[parseInt(studentId) - 1]},${emotion}\r\n`;
+                        });
+                    });
+                    fileName = `감정출석부_전체기록.csv`;
+                }
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", fileName);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            function createAttendanceGrid() {
+                for (let i = 1; i <= studentCount; i++) {
+                    const card = document.createElement('div');
+                    card.classList.add('student-card');
+                    card.dataset.studentId = i;
+                    card.innerHTML = `<span class="student-emotion">❔</span> <span class="student-name">${studentNames[i - 1]}</span>`;
+                    card.addEventListener('click', () => openEmotionPicker(card));
+                    attendanceGrid.appendChild(card);
+                }
+            }
+            function openEmotionPicker(card) {
+                currentStudentCard = card;
+                emotionPicker.style.display = 'flex';
+            }
+            function selectEmotion(emotion) {
+                if (currentStudentCard) {
+                    const studentId = currentStudentCard.dataset.studentId;
+                    currentStudentCard.querySelector('.student-emotion').textContent = emotion;
+                    currentStudentCard.classList.add('checked');
+                    saveEmotionData(studentId, emotion);
+                    emotionPicker.style.display = 'none';
+                    currentStudentCard = null;
+                }
+            }
+
+            // --- 급식 메뉴 ---
+            async function fetchLunchMenu() {
+                lunchMenuContent.innerText = "급식 정보를 불러오는 중입니다...";
+                acrosticPoemContainer.style.display = 'none';
+                const API_KEY = "d3f67ea2dfe947c09c3911b4b52c8825";
+                const ATPT_OFCDC_SC_CODE = "B10";
+                const SD_SCHUL_CODE = "7130101";
+                const dateStr = lunchDatePicker.value.replace(/-/g, '');
+                const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&pIndex=1&pSize=10&ATPT_OFCDC_SC_CODE=${ATPT_OFCDC_SC_CODE}&SD_SCHUL_CODE=${SD_SCHUL_CODE}&MLSV_YMD=${dateStr}&KEY=${API_KEY}`;
+                try {
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    if (data.mealServiceDietInfo && data.mealServiceDietInfo[1].row) {
+                        const menuRow = data.mealServiceDietInfo[1].row.find(r => r.MMEAL_SC_NM === "중식");
+                        if(menuRow) {
+                            const menuText = menuRow.DDISH_NM.replace(/<br\s*\/?>/gi, "\n").replace(/\([\d.]+\)/g, '').trim();
+                            lunchMenuContent.innerText = menuText;
+                            currentMainMenu = menuText.split('\n')[0];
+                        } else {
+                            lunchMenuContent.innerText = "선택하신 날짜의 중식 정보가 없습니다.";
+                            currentMainMenu = '';
+                        }
+                    } else {
+                        lunchMenuContent.innerText = "선택하신 날짜의 급식 정보가 없습니다.";
+                        currentMainMenu = '';
+                    }
+                } catch (error) {
+                    console.error("급식 정보 로딩 실패:", error);
+                    lunchMenuContent.innerText = "급식 정보를 불러오는 데 실패했습니다.";
+                    currentMainMenu = '';
+                }
+            }
+
+            // --- 타이머 ---
+            function startTimer() {
+                clearInterval(timerInterval);
+                const minutes = parseInt(timerMinutesInput.value) || 0;
+                const seconds = parseInt(timerSecondsInput.value) || 0;
+                timerSecondsValue = (minutes * 60) + seconds;
+                if (timerSecondsValue <= 0) { alert("시간을 설정해주세요."); return; }
+                updateTimerDisplay();
+                timerInterval = setInterval(() => {
+                    timerSecondsValue--;
+                    updateTimerDisplay();
+                    if (timerSecondsValue < 0) { 
+                        clearInterval(timerInterval);
+                        timerDisplay.textContent = "00:00";
+                        playTimerEndSound();
+                    }
+                }, 1000);
+            }
+            function updateTimerDisplay() {
+                if (timerSecondsValue < 0) return;
+                const minutes = Math.floor(timerSecondsValue / 60).toString().padStart(2, '0');
+                const seconds = (timerSecondsValue % 60).toString().padStart(2, '0');
+                timerDisplay.textContent = `${minutes}:${seconds}`;
+            }
+
+            // --- 랜덤 뽑기 ---
+            function pickRandomStudent() {
+                treasureChest.classList.add('shake');
+                pickerResult.style.display = 'none';
+                setTimeout(() => {
+                    treasureChest.classList.remove('shake');
+                    const randomIndex = Math.floor(Math.random() * studentNames.length);
+                    pickerResult.textContent = studentNames[randomIndex];
+                    pickerResult.style.display = 'block';
+                    playPickSound();
+                }, 500);
+            }
+
+            // --- 판서 기능 & 드래그 기능 ---
+            function makeDraggable(element, handle) {
+                let isDragging = false; let offsetX, offsetY;
+                function onDown(e) {
+                    isDragging = true;
+                    const event = e.touches ? e.touches[0] : e;
+                    offsetX = event.clientX - element.offsetLeft;
+                    offsetY = event.clientY - element.offsetTop;
+                    document.addEventListener('mousemove', onMove);
+                    document.addEventListener('mouseup', onUp);
+                    document.addEventListener('touchmove', onMove);
+                    document.addEventListener('touchend', onUp);
+                }
+                function onMove(e) {
+                    if (!isDragging) return;
+                    e.preventDefault();
+                    const event = e.touches ? e.touches[0] : e;
+                    let newLeft = event.clientX - offsetX;
+                    let newTop = event.clientY - offsetY;
+                    const parentRect = element.parentElement.getBoundingClientRect();
+                    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - element.offsetWidth));
+                    newTop = Math.max(0, Math.min(newTop, parentRect.height - element.offsetHeight));
+                    element.style.left = `${newLeft}px`;
+                    element.style.top = `${newTop}px`;
+                    element.style.transform = '';
+                }
+                function onUp() {
+                    isDragging = false;
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+                    document.removeEventListener('touchmove', onMove);
+                    document.removeEventListener('touchend', onUp);
+                }
+                handle.addEventListener('mousedown', onDown);
+                handle.addEventListener('touchstart', onDown);
+                if (handle !== element) {
+                    element.addEventListener('mouseup', savePostits);
+                    element.addEventListener('touchend', savePostits);
+                }
+            }
+            function resizeCanvas() {
+                const mainContent = document.getElementById('main-content');
+                canvas.width = mainContent.clientWidth;
+                canvas.height = mainContent.clientHeight;
+                ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 5;
+            }
+            function getMousePos(e) {
+                const rect = canvas.getBoundingClientRect();
+                if (e.touches) { return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top }; }
+                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            }
+            function startDrawing(e) { e.preventDefault(); isDrawing = true; const pos = getMousePos(e); [lastX, lastY] = [pos.x, pos.y]; }
+            function draw(e) {
+                e.preventDefault(); if (!isDrawing) return; const pos = getMousePos(e);
+                ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+                [lastX, lastY] = [pos.x, pos.y];
+            }
+            function stopDrawing() { isDrawing = false; }
+            function handleToolClick(btn) {
+                const tool = btn.dataset.tool; const color = btn.dataset.color;
+                if (tool) {
+                    currentTool = tool;
+                    if (tool === 'pen') { ctx.globalCompositeOperation = 'source-over'; ctx.lineWidth = 5; } 
+                    else if (tool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = 50; } 
+                    else if (tool === 'clear') { ctx.clearRect(0, 0, canvas.width, canvas.height); } 
+                    else if (tool === 'close') { handleToolbarClick('drawing'); } // 판서 닫기
+                }
+                if (color) { currentColor = color; ctx.strokeStyle = currentColor; }
+                toolBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+
+            // --- 소음 측정기 ---
+            async function setupNoiseMeter() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    await Tone.start();
+                    audioContext = Tone.context;
+                    analyser = audioContext.createAnalyser();
+                    microphone = audioContext.createMediaStreamSource(stream);
+                    microphone.connect(analyser);
+                    analyser.fftSize = 256;
+                    const bufferLength = analyser.frequencyBinCount;
+                    const dataArray = new Uint8Array(bufferLength);
+                    function updateNoiseLevel() {
+                        analyser.getByteFrequencyData(dataArray);
+                        let sum = dataArray.reduce((a, b) => a + b, 0);
+                        let avg = sum / bufferLength;
+                        let level = Math.min(100, (avg / 128) * 100 * 2.5); // 민감도 조절
+                        noiseLevelEl.style.height = `${level}%`;
+                        requestAnimationFrame(updateNoiseLevel);
+                    }
+                    updateNoiseLevel();
+                } catch (err) {
+                    console.error('마이크 접근 권한이 필요합니다.', err);
+                    // alert('소음 측정기를 사용하려면 마이크 접근 권한이 필요합니다.');
+                }
+            }
+
+            // --- 사운드 효과 (Tone.js) ---
+            function playConcentrationSound() { new Tone.Synth().toDestination().triggerAttackRelease("C5", "8n"); }
+            function playTimerEndSound() { const s = new Tone.Synth().toDestination(); s.triggerAttackRelease("C6", "4n", Tone.now()); s.triggerAttackRelease("G5", "4n", Tone.now() + 0.2); s.triggerAttackRelease("C6", "4n", Tone.now() + 0.4); }
+            function playPickSound() { const s = new Tone.FMSynth().toDestination(); s.triggerAttackRelease("C4", "8n", Tone.now()); s.triggerAttackRelease("E4", "8n", Tone.now() + 0.1); s.triggerAttackRelease("G4", "8n", Tone.now() + 0.2); s.triggerAttackRelease("C5", "8n", Tone.now() + 0.3); }
+
+            // --- 앱 실행 ---
+            init();
+            setupNoiseMeter();
+        });
+    </script>
+</body>
+</html>
