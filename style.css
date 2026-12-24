@@ -80,3 +80,5 @@ nav button span{font-size:clamp(20px,1.76vw,39px)}
  #initials{font-size:clamp(43px,10vw,70px)}
 }
 @media(max-height:660px) and (min-width:581px){#home.active{grid-template-rows:auto auto}.headline,.overview button{padding:14px}.overview svg{max-height:68px}.overview b{font-size:25px}h1{margin:10px 0;font-size:29px}nav{position:static;padding-top:7px}nav button{min-height:41px;padding:4px 1px}nav button span{font-size:16px}}
+
+@media screen{#app-container{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}}
