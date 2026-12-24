@@ -12,7 +12,7 @@
 <section id="home" class="active">
 <div class="sky"><div class="headline"><div class="row"><b id="class-title"></b><button id="weather">날씨 고르기</button></div>
 <h1 id="goal"></h1><button id="edit">목표 바꾸기</button></div>
-<svg viewBox="0 0 380 212" aria-hidden="true"><circle cx="287" cy="66" r="46" fill="#ffdc69"/><path d="M34 78Q32 53 63 54 91 12 124 51 156 44 160 78Z" fill="#fffbec"/>
+<svg viewBox="0 0 380 212" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="287" cy="66" r="46" fill="#ffdc69"/><path d="M34 78Q32 53 63 54 91 12 124 51 156 44 160 78Z" fill="#fffbec"/>
 <path d="M0 212Q88 95 212 157T380 118V212" fill="#63ba90"/><path d="M24 210Q200 100 380 190V212" fill="#93d483"/>
 <g fill="#ebbb7c"><rect x="118" y="124" width="195" height="65"/><rect x="183" y="96" width="66" height="93" fill="#fff2c6"/></g>
 <path d="M112 124 129 103H300L320 124ZM168 103 215 56 264 103" fill="#eb7763"/>
@@ -20,9 +20,9 @@
 <circle cx="215" cy="115" r="12" fill="#fff" stroke="#77665e" stroke-width="2"/><path d="M215 106v9h7" fill="none" stroke="#6e5748" stroke-width="3"/>
 <g fill="#4585ac"><rect x="132" y="136" width="17" height="24" rx="4"/><rect x="157" y="136" width="17" height="24" rx="4"/><rect x="259" y="136" width="17" height="24" rx="4"/><rect x="283" y="136" width="17" height="24" rx="4"/><path d="M200 189V157a15 15 0 0 1 30 0v32"/></g>
 <path d="M69 146v48m275-58v53" stroke="#884b39" stroke-width="10"/><g fill="#328363"><ellipse cx="69" cy="139" rx="32" ry="42"/><ellipse cx="344" cy="126" rx="23" ry="42"/></g></svg></div>
-<div class="overview"><button data-open="attendance"><small>기분 확인</small><b id="attend-count"></b><span>참여하기</span></button>
-<button data-open="timer"><small>타이머</small><b id="mini">05:00</b><span>시간 정하기</span></button>
-<button data-open="picker"><small>오늘의 뽑기</small><b id="pool-size"></b><span>번호 뽑기</span></button></div>
+<div class="overview"><button data-open="attendance"><small>기분 확인</small><b id="attend-count"></b><span>참여하기</span><svg aria-hidden="true" viewBox="0 0 120 100"><ellipse cx="63" cy="88" rx="45" ry="6" fill="#6b44131c"/><g transform="rotate(-9 48 51)"><path d="M36 16H75Q90 16 90 30V55Q90 69 75 69H42L22 81V66Q10 64 10 53V30Q10 16 24 16" fill="#ffc95f"/><path d="M36 37v6m27-6v6m-22 7q8 10 17 0" stroke="#634126" stroke-width="4" fill="none" stroke-linecap="round"/><circle fill="#ef9562" cx="28" cy="47" r="5"/><circle fill="#ef9562" cx="71" cy="47" r="5"/></g><path d="M68 48H102Q114 48 114 59V68Q114 79 104 80V91L90 81H70Q58 81 58 69V60Q58 48 68 48" fill="#ec8661"/><path d="M85 59C76 50 67 61 85 73 104 61 94 50 85 59" fill="#fff5de"/></svg></button>
+<button data-open="timer"><small>타이머</small><b id="mini">05:00</b><span>시간 정하기</span><svg aria-hidden="true" viewBox="0 0 120 100"><ellipse cx="60" cy="93" rx="39" ry="5" fill="#1f594d22"/><g transform="rotate(10 60 49)"><rect x="55" y="9" width="10" height="18" fill="#286e69"/><rect x="44" y="3" width="32" height="11" rx="5" fill="#2b8175"/><rect x="85" y="18" width="15" height="16" transform="rotate(35 93 26)" fill="#ffc566" rx="4"/><circle cx="60" cy="54" r="40" fill="#49b49c"/><circle cx="60" cy="54" r="32" fill="#fffff4"/><path d="M60 54V26A28 28 0 0 1 85 68Z" fill="#ffca70"/><path d="M60 33V54L76 63" stroke="#245553" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="60" cy="54" r="5" fill="#245553"/></g></svg></button>
+<button data-open="picker"><small>오늘의 뽑기</small><b id="pool-size"></b><span>번호 뽑기</span><svg aria-hidden="true" viewBox="0 0 120 100"><ellipse cx="60" cy="91" rx="45" ry="6" fill="#412c9422"/><path d="M20 41L103 45L98 89H24Z" fill="#8877d3"/><path d="M30 48V26Q30 19 37 19H56Q63 19 63 27V58Z" fill="#f9bc64" transform="rotate(-25 44 39)"/><rect x="57" y="13" width="32" height="44" rx="6" transform="rotate(18 73 35)" fill="#fadbd3"/><path d="M15 42H106V56H15Z" fill="#604aa9"/><path d="M61 58l5 9 10 2-7 7 1 9-9-4-9 4 1-9-7-7 10-2Z" fill="#fff2b7"/><path d="M9 16l3 6 6 3-6 2-3 7-2-7-6-2 6-3ZM100 2l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#ffaf58"/><path d="M47 5l4 6M107 32l8-6" stroke="#8c76da" stroke-width="4" stroke-linecap="round"/></svg></button></div>
 </section>
 <section id="attendance"><div class="row"><h2>오늘 기분은 어떤가요?</h2><button id="records">기록 관리</button></div>
 <p class="tip">활동 번호를 누르고 기분을 골라요. 다시 누르면 고치거나 지울 수 있어요. 말하고 싶지 않으면 건너뛰세요.</p>
@@ -48,4 +48,3 @@
 </div>
 <dialog id="pop"></dialog>
 <footer>© 2026 Ingyu's AI World. All rights reserved. <span>· <a href="./terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="./terms.html#school" target="_blank" rel="noopener">학운위 자료</a></span></footer></body></html>
-
